@@ -18,8 +18,8 @@ python3 -m http.server 8765
 
 ## 上线前仍是占位
 
-- 电话：`0576-XXXX XXXX`
-- 微信：二维码占位，没有微信号
+- 电话：`0576-88030192`
+- 微信：已放入营销部何晓英的微信二维码
 - 备案：`浙ICP备XXXXXXXX号`
 - `robots.txt` 和 `sitemap.xml` 里的域名仍是 `https://example.com/`
 

@@ -54,9 +54,12 @@
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a[data-product], a[data-note]");
     if (!link) return;
-    event.preventDefault();
     var key = link.getAttribute("data-product");
     var note = link.getAttribute("data-note");
+    var quote = document.getElementById("quote");
+    // Subpages link to index.html?product=...#quote — allow normal navigation.
+    if (!quote) return;
+    event.preventDefault();
     if (key) setProduct(key);
     if (note) applyNote(note);
     if (key) {
@@ -67,8 +70,7 @@
     } else if (link.hash) {
       history.replaceState(null, "", link.hash);
     }
-    var quote = document.getElementById("quote");
-    if (quote) quote.scrollIntoView({ behavior: "smooth", block: "start" });
+    quote.scrollIntoView({ behavior: "smooth", block: "start" });
     if (nameInput && !nameInput.value.trim()) nameInput.focus({ preventScroll: true });
   });
 

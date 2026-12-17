@@ -127,6 +127,7 @@ section[id], article[id], .cmode[id], h2[id] { scroll-margin-top: 16px; }
   gap: 24px;
 }
 .brand { display: flex; align-items: center; gap: 14px; flex: none; }
+.brand .brand-logo { display: block; width: auto; height: 70px; }
 .brand .mark {
   width: 52px;
   height: 52px;
@@ -602,6 +603,17 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 
 footer { padding: 64px 0 28px; background: #0a2a1f; color: #b9cfc4; }
 .fgrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr; gap: 36px; margin-bottom: 40px; }
+.flogo .flogo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.flogo .flogo-badge img { display: block; width: auto; height: 96px; }
 .flogo .name { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
 .flogo .co { margin-top: 8px; font-size: 14px; color: #dde8e2; }
 .flogo p { max-width: 280px; margin: 14px 0 0; font-size: 14px; line-height: 1.65; }
@@ -715,6 +727,7 @@ footer a:hover { color: #fff; }
   .hero-visual .frame img { object-position: center 40%; }
   .pgrid { grid-template-columns: 1fr; }
   .brand .mark { width: 42px; height: 42px; border-radius: 12px; }
+  .brand .brand-logo { height: 54px; }
   .brand .name { font-size: 18px; }
   .hdr-right .btn-sm { height: 40px; padding: 0 14px; }
   .search-panel:target { flex-wrap: wrap; }

@@ -307,11 +307,9 @@
       if (resQuoteBtn) {
         resQuoteBtn.setAttribute("data-product", rec.productKey);
         resQuoteBtn.setAttribute("data-usage", item.label);
-        resQuoteBtn.setAttribute("data-size", rec.size.split("（")[0]);
-        resQuoteBtn.setAttribute(
-          "data-note",
-          "【智能选型推荐】物品：" + item.label + "；需求：" + rec.label + "；参考规格：" + rec.size + "；材质建议：" + rec.material
-        );
+        resQuoteBtn.setAttribute("data-size", rec.quoteSize || rec.size);
+        resQuoteBtn.setAttribute("data-material", rec.material || "");
+        resQuoteBtn.removeAttribute("data-note");
       }
 
       selectorResult.hidden = false;
@@ -373,6 +371,67 @@
     return "";
   }
 
+  // 智能选型带入的材质偏好：独立状态，不写入用户可编辑的补充说明
+  var materialPref = "";
+  var materialPrefProduct = "";
+  var materialPrefField = document.getElementById("material-pref-field");
+  var materialPrefValue = document.getElementById("material-pref-value");
+  var materialPrefClear = document.getElementById("material-pref-clear");
+  var prefillBanner = document.getElementById("quote-prefill-banner");
+  var prefillText = document.getElementById("quote-prefill-text");
+  var prefilledFromTrigger = false;
+
+  function renderMaterialPref() {
+    if (!materialPrefField) return;
+    materialPrefField.hidden = !materialPref;
+    if (materialPrefValue) materialPrefValue.textContent = materialPref;
+  }
+
+  function setMaterialPref(value, productName) {
+    materialPref = value || "";
+    materialPrefProduct = productName || "";
+    renderMaterialPref();
+  }
+
+  if (materialPrefClear) {
+    materialPrefClear.addEventListener("click", function () {
+      setMaterialPref("", "");
+    });
+  }
+
+  if (productSelect) {
+    productSelect.addEventListener("change", function () {
+      // 用户改选了其他产品时，原选型的材质建议不再适用
+      if (materialPref && materialPrefProduct && productSelect.value !== materialPrefProduct) {
+        setMaterialPref("", "");
+      }
+    });
+  }
+
+  function updatePrefillBanner() {
+    if (!prefillBanner || !prefillText) return;
+    if (!prefilledFromTrigger) {
+      prefillBanner.hidden = true;
+      return;
+    }
+    var prod = productSelect ? productSelect.value : "";
+    var size = sizeInput ? sizeInput.value.trim() : "";
+    function esc(v) {
+      return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    prefillText.innerHTML =
+      '<span class="prefill-part">产品：' + esc(prod || "待推荐") + "</span>" +
+      '<span class="prefill-sep" aria-hidden="true">|</span>' +
+      '<span class="prefill-part">尺寸：' + esc(size || "待确认") + "</span>";
+    prefillBanner.hidden = false;
+  }
+
+  [productSelect, sizeInput].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener("input", updatePrefillBanner);
+    el.addEventListener("change", updatePrefillBanner);
+  });
+
   function prefillQuote(opts) {
     if (!opts) return;
     if (opts.productKey && productSelect && data.PRODUCT_MAP[opts.productKey]) {
@@ -389,34 +448,55 @@
     if (opts.printing && printingSelect) {
       printingSelect.value = opts.printing;
     }
-    if (opts.note && messageBox) {
-      if (!messageBox.value.trim() || messageBox.dataset.autofill === "1") {
-        messageBox.value = opts.note;
-        messageBox.dataset.autofill = "1";
-      }
+    // 补充说明只保留用户自己填写的内容；若此前被旧版本自动写入的推荐文本残留，则清掉
+    if (messageBox && messageBox.dataset.autofill === "1") {
+      messageBox.value = "";
+      messageBox.dataset.autofill = "0";
+    }
+    if (opts.material) {
+      setMaterialPref(opts.material, productSelect ? productSelect.value : "");
+    } else if (opts.productKey) {
+      setMaterialPref("", "");
+    }
+    // 兼容旧链接里的 data-note / ?note=：不再写入补充说明
+  }
+
+  function scrollToQuoteForm(focusEl) {
+    var card = document.getElementById("quote-form-card") || document.getElementById("quote");
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (focusEl) {
+      setTimeout(function () {
+        try {
+          focusEl.focus({ preventScroll: true });
+        } catch (err) {}
+      }, 450);
     }
   }
 
-  if (messageBox) {
-    messageBox.addEventListener("input", function () {
-      messageBox.dataset.autofill = "0";
-    });
-  }
-
-  // 读取 URL 参数 ?product=zipper&note=...
+  // 读取 URL 参数 ?product=zipper&usage=...&size=...
   function readUrlParams() {
     var params = new URLSearchParams(window.location.search);
     var p = params.get("product");
-    var note = params.get("note");
     var usage = params.get("usage");
+    var size = params.get("size");
     var printing = params.get("printing");
-    if (p || note || usage || printing) {
+    if (p || usage || size || printing) {
       prefillQuote({
         productKey: p || "",
-        note: note || "",
         usage: usage || "",
+        size: size || "",
         printing: printing || "",
       });
+      if (p || size) {
+        prefilledFromTrigger = true;
+        updatePrefillBanner();
+      }
+      if (window.location.hash === "#quote" && (p || size)) {
+        setTimeout(function () {
+          scrollToQuoteForm(null);
+        }, 60);
+      }
     }
   }
   readUrlParams();
@@ -437,15 +517,20 @@
     var usage = trigger.getAttribute("data-usage") || "";
     var size = trigger.getAttribute("data-size") || "";
     var printing = trigger.getAttribute("data-printing") || "";
-    var note = trigger.getAttribute("data-note") || "";
+    var material = trigger.getAttribute("data-material") || "";
 
     prefillQuote({
       productKey: pKey,
       usage: usage,
       size: size,
       printing: printing,
-      note: note,
+      material: material,
     });
+
+    if (pKey || size) {
+      prefilledFromTrigger = true;
+    }
+    updatePrefillBanner();
 
     if (pKey) {
       try {
@@ -456,13 +541,126 @@
       } catch (err) {}
     }
 
-    quoteSec.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (nameInput && !nameInput.value.trim()) {
-      setTimeout(function () {
-        nameInput.focus({ preventScroll: true });
-      }, 300);
-    }
+    // 从选型或产品入口跳转时，默认停在「微信快速询价」
+    if (typeof setQuoteMode === "function") setQuoteMode("wechat");
+    scrollToQuoteForm(productSelect && !productSelect.value ? productSelect : sizeInput || productSelect);
   });
+
+  /* ========== 9b. 询价方式双 Tab：微信快速询价（推荐） / 提交需求等回电 ========== */
+  var quoteTabs = document.querySelectorAll("[data-quote-tab]");
+  var quoteTabHint = document.getElementById("quote-tab-hint");
+  var quoteMode = "wechat";
+
+  function setQuoteMode(mode) {
+    quoteMode = mode === "callback" ? "callback" : "wechat";
+    if (form) form.setAttribute("data-quote-mode", quoteMode);
+    for (var i = 0; i < quoteTabs.length; i++) {
+      var active = quoteTabs[i].getAttribute("data-quote-tab") === quoteMode;
+      quoteTabs[i].classList.toggle("is-active", active);
+      quoteTabs[i].setAttribute("aria-selected", active ? "true" : "false");
+      quoteTabs[i].setAttribute("tabindex", active ? "0" : "-1");
+    }
+    var modeOnly = document.querySelectorAll("[data-mode-only]");
+    for (var j = 0; j < modeOnly.length; j++) {
+      modeOnly[j].hidden = modeOnly[j].getAttribute("data-mode-only") !== quoteMode;
+    }
+    if (nameInput) {
+      if (quoteMode === "callback") nameInput.setAttribute("required", "");
+      else nameInput.removeAttribute("required");
+    }
+    if (phoneInput) {
+      if (quoteMode === "callback") phoneInput.setAttribute("required", "");
+      else phoneInput.removeAttribute("required");
+    }
+    if (quoteMode === "wechat") {
+      setFieldError(nameInput, "name-error", "");
+      setFieldError(phoneInput, "phone-error", "");
+    }
+    if (quoteTabHint) {
+      quoteTabHint.textContent =
+        quoteMode === "wechat"
+          ? "填写产品和采购需求即可生成微信询价单，称呼和电话可不填；复制后扫码发给业务微信。"
+          : "请填写称呼和联系电话（必填），提交后直达工厂企业微信，业务人员会尽快回电。";
+    }
+  }
+
+  for (var qt = 0; qt < quoteTabs.length; qt++) {
+    quoteTabs[qt].addEventListener("click", function () {
+      setQuoteMode(this.getAttribute("data-quote-tab"));
+    });
+    quoteTabs[qt].addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var next = quoteMode === "wechat" ? "callback" : "wechat";
+      setQuoteMode(next);
+      var btn = document.querySelector('[data-quote-tab="' + next + '"]');
+      if (btn) btn.focus();
+    });
+  }
+  if (quoteTabs.length) setQuoteMode("wechat");
+
+  /* ========== 9c. 手机端联系方式折叠 ========== */
+  var contactPanel = document.getElementById("contact-panel");
+  if (contactPanel) {
+    var mobileMq = window.matchMedia("(max-width: 900px)");
+    var syncContactPanel = function () {
+      if (mobileMq.matches) contactPanel.removeAttribute("open");
+      else contactPanel.setAttribute("open", "");
+    };
+    syncContactPanel();
+    if (mobileMq.addEventListener) mobileMq.addEventListener("change", syncContactPanel);
+    else if (mobileMq.addListener) mobileMq.addListener(syncContactPanel);
+    var contactSummary = contactPanel.querySelector("summary");
+    if (contactSummary) {
+      contactSummary.addEventListener("click", function (e) {
+        if (!mobileMq.matches) e.preventDefault();
+      });
+    }
+  }
+
+  /* ========== 9d. 选型指南 / 产品页尺寸表：以 js/data.js 为唯一数据源校验并同步 ========== */
+  (function syncSizeTables() {
+    var bodies = document.querySelectorAll("[data-size-source]");
+    if (!bodies.length || !data.GUIDE_ROWS) return;
+    var inProducts = /\/products\//.test(window.location.pathname);
+    function esc(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function sizeCell(r) {
+      return esc(r.size) + (r.note ? '<span class="size-why">' + esc(r.note) + "</span>" : "");
+    }
+    for (var b = 0; b < bodies.length; b++) {
+      var body = bodies[b];
+      var kind = body.getAttribute("data-size-source");
+      var rows = kind === "product" ? (data.PRODUCT_SIZE_ROWS || {})[body.getAttribute("data-product-key")] || [] : data.GUIDE_ROWS;
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var href = kind === "product" ? "" : (inProducts ? "../" : "") + r.productUrl;
+        html +=
+          '<tr data-item="' + esc(r.itemId) + '" data-need="' + esc(r.needId) + '">' +
+          '<td data-label="包装物品 / 场景">' + esc(r.label) + "</td>" +
+          (kind === "product" ? "" : '<td data-label="包装需求">' + esc(r.need) + "</td>") +
+          (kind === "product" ? "" : '<td data-label="推荐袋型"><a href="' + esc(href) + '">' + esc(r.productName) + "</a></td>") +
+          '<td data-label="推荐尺寸">' + sizeCell(r) + "</td>" +
+          '<td data-label="建议材质与厚度">' + esc(r.material) + "</td>" +
+          "</tr>";
+      }
+      var norm = function (h) {
+        return h.replace(/\s+/g, " ").replace(/> </g, "><").trim();
+      };
+      if (norm(body.innerHTML) !== norm(html)) {
+        body.innerHTML = html;
+        body.setAttribute("data-size-synced", "1");
+      } else {
+        body.setAttribute("data-size-synced", "match");
+      }
+    }
+  })();
 
   function validPhone(value) {
     var compact = value.trim().replace(/[\s()（）]/g, "");
@@ -490,17 +688,25 @@
   }
 
   function buildWechatText() {
-    var lines = [
-      "【博雅包装官网询价单】",
-      "称呼：" + ((nameInput && nameInput.value.trim()) || "待补充"),
-      "联系电话：" + ((phoneInput && phoneInput.value.trim()) || "待补充"),
-      "产品类型：" + ((productSelect && productSelect.value) || "待推荐"),
-      "使用场景：" + ((usageInput && usageInput.value.trim()) || "未填写"),
-      "参考尺寸：" + ((sizeInput && sizeInput.value.trim()) || "待业务推荐"),
-      "预计数量：" + ((quantityInput && quantityInput.value.trim()) || "待定"),
-      "是否印刷：" + ((printingSelect && printingSelect.value) || "待定"),
-      "需求说明：" + ((messageBox && messageBox.value.trim()) || "无"),
-    ];
+    // 始终以表单当前值为准（用户手动修改后的内容优先）
+    var val = function (el) {
+      return el ? String(el.value || "").trim() : "";
+    };
+    var lines = ["博雅包装询价单"];
+    lines.push("产品：" + (val(productSelect) || "待推荐"));
+    lines.push("用途：" + (val(usageInput) || "待确认"));
+    lines.push("采购尺寸：" + (val(sizeInput) || "待确认"));
+    lines.push("采购数量：" + (val(quantityInput) || "待确认"));
+    lines.push("印刷要求：" + (val(printingSelect) || "待确认"));
+    if (materialPref) lines.push("材质偏好：" + materialPref);
+    var msg = val(messageBox);
+    if (msg) lines.push("补充说明：" + msg);
+    var nm = val(nameInput);
+    var ph = val(phoneInput);
+    if (nm || ph) {
+      lines.push("联系方式：" + [nm, ph].filter(Boolean).join(" "));
+    }
+    lines.push("请协助确认价格、交期及合适的厚度。");
     return lines.join("\n");
   }
 
@@ -581,6 +787,12 @@
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (quoteTabs.length && quoteMode === "wechat") {
+        // 微信快速询价模式下按回车：直接生成微信询价单，不校验称呼和电话
+        showWechatSummary();
+        showStatus("已为您生成微信询价单，请复制下方内容并扫码添加微信发送给业务人员。", "info");
+        return;
+      }
       var nameVal = nameInput ? nameInput.value.trim() : "";
       var phoneVal = phoneInput ? phoneInput.value.trim() : "";
       var nameErr = nameVal ? "" : "请填写您的称呼。";

@@ -93,7 +93,7 @@
       "name": "羽绒服包装袋建议多大？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "可先参考 45×65、50×70 cm 等大码，再按衣服折叠后的长宽厚确认。也可以寄样袋或样衣到工厂核对。"
+        "text": "羽绒服 / 厚外套折叠包装可先参考 35×45 cm 或 40×50 cm，再按衣服折叠后的长宽厚确认。也可以寄样袋或样衣到工厂核对。"
       }
     },
     {
@@ -295,23 +295,38 @@
       <div class="size-table-wrap">
         <table>
           <thead>
-            <tr><th>包装物品 / 场景</th><th>参考尺寸</th><th>说明</th></tr>
+            <tr><th>包装物品 / 场景</th><th>推荐尺寸</th><th>建议材质与厚度</th></tr>
           </thead>
-          <tbody>
-              <tr>
-                <td data-label="包装物品">春秋毛衣 / 卫衣 / 连衣裙</td>
-                <td data-label="参考尺寸">30×40 / 35×45 cm</td>
-                <td data-label="说明">常规服装拉链袋</td>
+          <tbody data-size-source="product" data-product-key="zipper">
+              <tr data-item="tshirt" data-need="brand_reusable">
+                <td data-label="包装物品 / 场景">T恤 / 衬衫 / 轻薄上衣</td>
+                <td data-label="推荐尺寸">25×35 cm 或 28×38 cm</td>
+                <td data-label="建议材质与厚度">磨砂 PE / CPE，双面 14–16 丝，配白色滑块拉链与透气孔</td>
               </tr>
-              <tr>
-                <td data-label="包装物品">冬季厚外套 / 羽绒服 / 大衣</td>
-                <td data-label="参考尺寸">45×65 / 50×70 cm</td>
-                <td data-label="说明">大码羽绒服包装袋</td>
+              <tr data-item="sweater" data-need="zipper_brand">
+                <td data-label="包装物品 / 场景">毛衣 / 针织衫 / 卫衣（可反复开合）</td>
+                <td data-label="推荐尺寸">30×40 cm（常规款）或 32×42 cm（加厚或宽松款）<span class="size-why">常规折叠选 30×40 cm；加厚、宽松或折叠后偏大的款式选大一号 32×42 cm。</span></td>
+                <td data-label="建议材质与厚度">透明或磨砂 PE 拉链袋，双面 14–18 丝，带透气孔</td>
               </tr>
-              <tr>
-                <td data-label="包装物品">骨条手提服装袋（参考）</td>
-                <td data-label="参考尺寸">如 41×56+6 cm 等</td>
-                <td data-label="说明">密封性好、方便手提</td>
+              <tr data-item="pants" data-need="pants_zipper">
+                <td data-label="包装物品 / 场景">裤装 / 牛仔裤 / 半身裙</td>
+                <td data-label="推荐尺寸">28×38 cm 或 30×40 cm</td>
+                <td data-label="建议材质与厚度">全新料 PE 拉链袋，双面 14–16 丝</td>
+              </tr>
+              <tr data-item="kids" data-need="kids_zipper">
+                <td data-label="包装物品 / 场景">童装 / 内衣 / 袜子及配饰</td>
+                <td data-label="推荐尺寸">22×30 cm 或 25×35 cm</td>
+                <td data-label="建议材质与厚度">磨砂 PE 滑块拉链袋，双面 14 丝</td>
+              </tr>
+              <tr data-item="downjacket" data-need="zipper_thick">
+                <td data-label="包装物品 / 场景">羽绒服 / 厚外套 / 棉服</td>
+                <td data-label="推荐尺寸">35×45 cm 或 40×50 cm</td>
+                <td data-label="建议材质与厚度">加厚磨砂/透明 PE 拉链袋，双面 16–20 丝，必加透气孔</td>
+              </tr>
+              <tr data-item="coat" data-need="large_zipper">
+                <td data-label="包装物品 / 场景">大衣 / 西装 / 礼服（挂装）</td>
+                <td data-label="推荐尺寸">40×50 cm 或 45×55 cm</td>
+                <td data-label="建议材质与厚度">加厚磨砂 PE 拉链袋，双面 18–20 丝</td>
               </tr>
           </tbody>
         </table>
@@ -338,7 +353,7 @@
           </details>
           <details class="acc-item">
             <summary><span>羽绒服包装袋建议多大？</span><span class="op" aria-hidden="true"></span></summary>
-            <p class="acc-a">可先参考 45×65、50×70 cm 等大码，再按衣服折叠后的长宽厚确认。也可以寄样袋或样衣到工厂核对。</p>
+            <p class="acc-a">羽绒服 / 厚外套折叠包装可先参考 35×45 cm 或 40×50 cm，再按衣服折叠后的长宽厚确认。也可以寄样袋或样衣到工厂核对。</p>
           </details>
           <details class="acc-item">
             <summary><span>能否印刷 LOGO？起订多少？</span><span class="op" aria-hidden="true"></span></summary>
@@ -488,8 +503,8 @@
     </div>
   </div>
 
-  <script src="../js/config.js" defer><\/script>
-  <script src="../js/data.js" defer><\/script>
-  <script src="../js/main.js" defer><\/script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/data.js" defer></script>
+  <script src="../js/main.js" defer></script>
 </body>
 </html>

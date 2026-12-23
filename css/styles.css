@@ -2715,3 +2715,293 @@ section[id] {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Round 3：P0/P1 精细化修复（询价双 Tab、移动端询价顺序、首屏间距、尺寸表说明）
+   ========================================================================== */
+.hero-bg picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 1280px 附近：首屏文案与右侧手提袋之间增加约 40px 视觉间距 */
+@media (min-width: 1180px) and (max-width: 1380px) {
+  /* 仅在右侧仍有背景余量时右移，避免裁掉右侧风衣 */
+  .hero-bg img {
+    transform: translateX(30px);
+  }
+}
+@media (min-width: 1320px) and (max-width: 1380px) {
+  .hero-bg img {
+    transform: translateX(40px);
+  }
+}
+
+.quote-form-card,
+.contact-panel {
+  scroll-margin-top: 92px;
+}
+
+/* 联系方式折叠：桌面端始终展开，隐藏 summary */
+.contact-panel-summary {
+  display: none;
+  list-style: none;
+  cursor: pointer;
+}
+.contact-panel-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 双 Tab */
+.quote-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin: 0 0 12px;
+  background: var(--color-background-warm);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.quote-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.quote-tab.is-active {
+  background: #FFFFFF;
+  color: var(--color-primary-dark);
+  box-shadow: 0 1px 4px rgba(16, 61, 48, 0.12);
+}
+.quote-tab:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+.quote-tab-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #F97316;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.quote-tab-hint {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* 已带入规格提示条 */
+.quote-prefill-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #EEF6F1;
+  border: 1px solid #CFE3D7;
+  color: var(--color-primary-dark);
+}
+.quote-prefill-banner[hidden] {
+  display: none;
+}
+.quote-prefill-banner .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+.quote-prefill-banner strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.quote-prefill-banner span {
+  display: block;
+  word-break: keep-all;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.quote-prefill-banner small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+.opt-mark {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+#quote-form[data-quote-mode="wechat"] [data-req-mark] {
+  display: none;
+}
+#quote-form[data-quote-mode="callback"] [data-opt-mark] {
+  display: none;
+}
+
+.material-pref-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #FBF7F0;
+  border: 1px dashed #E3D6C2;
+  font-size: 13.5px;
+}
+.material-pref-field[hidden] {
+  display: none;
+}
+.material-pref-label {
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+.material-pref-value {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.material-pref-clear {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.form-actions [hidden] {
+  display: none;
+}
+
+.wechat-summary-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+}
+.wechat-summary-qr img {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.wechat-summary-qr strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--color-primary-dark);
+}
+.wechat-summary-qr p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.size-why {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .quote-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .quote-form-card {
+    order: 1;
+    width: 100%;
+  }
+  .contact-panel {
+    order: 2;
+    width: 100%;
+  }
+  .contact-panel-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .contact-panel-summary-text strong {
+    display: block;
+    font-size: 16px;
+    color: var(--color-primary-dark);
+  }
+  .contact-panel-summary-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+  .contact-panel-summary-icon {
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--color-primary);
+    border-bottom: 2px solid var(--color-primary);
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+  .contact-panel[open] .contact-panel-summary-icon {
+    transform: rotate(-135deg);
+  }
+  .contact-panel[open] .contact-panel-summary {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .hero-bg {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .hero-bg img {
+    object-position: center center;
+  }
+}
+
+@media (max-width: 480px) {
+  .quote-tab {
+    font-size: 14px;
+    padding: 8px 6px;
+  }
+}
+.quote-prefill-banner span.prefill-part {
+  display: inline;
+  white-space: nowrap;
+}
+.quote-prefill-banner span.prefill-sep {
+  display: inline;
+  margin: 0 8px;
+  color: #9DB8A8;
+  font-weight: 400;
+}

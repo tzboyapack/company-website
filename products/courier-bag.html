@@ -287,18 +287,13 @@
       <div class="size-table-wrap">
         <table>
           <thead>
-            <tr><th>包装物品 / 场景</th><th>参考尺寸</th><th>说明</th></tr>
+            <tr><th>包装物品 / 场景</th><th>推荐尺寸</th><th>建议材质与厚度</th></tr>
           </thead>
-          <tbody>
-              <tr>
-                <td data-label="包装物品">常规范例（参考）</td>
-                <td data-label="参考尺寸">28×42 / 32×48 / 38×53 cm（含封口）</td>
-                <td data-label="说明">按件型选</td>
-              </tr>
-              <tr>
-                <td data-label="包装物品">非标件型</td>
-                <td data-label="参考尺寸">来样定制</td>
-                <td data-label="说明">厚度同步确认</td>
+          <tbody data-size-source="product" data-product-key="courier">
+              <tr data-item="ecommerce_ship" data-need="courier_waterproof">
+                <td data-label="包装物品 / 场景">电商服装发货外包装</td>
+                <td data-label="推荐尺寸">28×42 cm（单件）或 38×52 cm（厚外套/多件）</td>
+                <td data-label="建议材质与厚度">黑白/银灰共挤防水 PE 快递膜，双面 12–14 丝</td>
               </tr>
           </tbody>
         </table>
@@ -471,8 +466,8 @@
     </div>
   </div>
 
-  <script src="../js/config.js" defer><\/script>
-  <script src="../js/data.js" defer><\/script>
-  <script src="../js/main.js" defer><\/script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/data.js" defer></script>
+  <script src="../js/main.js" defer></script>
 </body>
 </html>

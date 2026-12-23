@@ -208,7 +208,10 @@
     <!-- 03. Hero 首屏 -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-bg">
-        <img src="assets/studio/hero-studio.webp" alt="博雅包装塑料包装袋组合实景：深绿四指手提袋、PE服装拉链袋、OPP透明自粘袋与防尘挂衣袋" width="1280" height="720" fetchpriority="high" decoding="async">
+        <picture>
+          <source media="(max-width: 768px)" srcset="assets/studio/hero-studio-mobile.webp" width="960" height="720">
+          <img src="assets/studio/hero-studio.webp" alt="博雅包装塑料包装袋组合实景：深绿四指手提袋、PE服装拉链袋、OPP透明自粘袋与防尘挂衣袋" width="1280" height="720" fetchpriority="high" decoding="async">
+        </picture>
       </div>
       <div class="container hero-inner">
         <div class="hero-content">
@@ -817,7 +820,12 @@
         </div>
 
         <div class="quote-layout">
-          <div class="contact-panel">
+          <details class="contact-panel" id="contact-panel" open>
+            <summary class="contact-panel-summary">
+              <span class="contact-panel-summary-text"><strong>电话 / 微信 / 地址等联系方式</strong><small>扫码添加业务微信、拨打电话</small></span>
+              <span class="contact-panel-summary-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="contact-panel-body">
             <h3>直连台州博雅工厂业务</h3>
             <p>工作日快速响应，提供选型建议、规格核算、免费平面排版与寄样安排。</p>
 
@@ -855,10 +863,24 @@
                 <button class="btn btn-outline btn-sm" type="button" data-open-wechat>放大二维码</button>
               </div>
             </div>
-          </div>
+            </div>
+          </details>
 
-          <div class="quote-form-card">
-            <form id="quote-form" novalidate>
+          <div class="quote-form-card" id="quote-form-card">
+            <div class="quote-tabs" role="tablist" aria-label="选择询价方式">
+              <button class="quote-tab is-active" type="button" role="tab" id="quote-tab-wechat" aria-controls="quote-form" aria-selected="true" data-quote-tab="wechat">微信快速询价<span class="quote-tab-badge">推荐</span></button>
+              <button class="quote-tab" type="button" role="tab" id="quote-tab-callback" aria-controls="quote-form" aria-selected="false" tabindex="-1" data-quote-tab="callback">提交需求等回电</button>
+            </div>
+            <p class="quote-tab-hint" id="quote-tab-hint">填写产品和采购需求即可生成微信询价单，称呼和电话可不填；复制后扫码发给业务微信。</p>
+            <div class="quote-prefill-banner" id="quote-prefill-banner" hidden role="status" aria-live="polite">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <div>
+                <strong>已带入规格</strong>
+                <span id="quote-prefill-text"></span>
+                <small>可在下方直接修改尺寸或补充数量，生成的询价单以您修改后的内容为准。</small>
+              </div>
+            </div>
+            <form id="quote-form" novalidate data-quote-mode="wechat">
               <!-- 隐藏防刷字段 -->
               <div class="hp-field" aria-hidden="true">
                 <label for="website">请勿填写此栏</label>
@@ -866,14 +888,14 @@
               </div>
 
               <div class="form-grid">
-                <div class="form-field">
-                  <label for="name">您的称呼 <span class="req-mark">*</span></label>
+                <div class="form-field form-field-contact">
+                  <label for="name">您的称呼 <span class="req-mark" data-req-mark>*</span><span class="opt-mark" data-opt-mark>（选填）</span></label>
                   <input id="name" name="name" type="text" required maxlength="40" autocomplete="name" placeholder="例如：陈经理 / 李女士">
                   <span class="field-error" id="name-error" role="alert"></span>
                 </div>
 
-                <div class="form-field">
-                  <label for="phone">联系电话 <span class="req-mark">*</span></label>
+                <div class="form-field form-field-contact">
+                  <label for="phone">联系电话 <span class="req-mark" data-req-mark>*</span><span class="opt-mark" data-opt-mark>（选填）</span></label>
                   <input id="phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" placeholder="11 位手机号或带区号座机">
                   <span class="field-error" id="phone-error" role="alert"></span>
                 </div>
@@ -899,7 +921,7 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="size">参考尺寸（宽×高 cm）</label>
+                  <label for="size">采购尺寸（宽×高 cm）</label>
                   <input id="size" name="size" type="text" maxlength="40" placeholder="例如：30×40 cm（不清楚可留空）">
                 </div>
 
@@ -917,6 +939,12 @@
                   </select>
                 </div>
 
+                <div class="form-field form-field-full material-pref-field" id="material-pref-field" hidden>
+                  <span class="material-pref-label">材质偏好（选型建议，自动带入询价单）</span>
+                  <span class="material-pref-value" id="material-pref-value"></span>
+                  <button class="material-pref-clear" type="button" id="material-pref-clear" aria-label="移除材质偏好">移除</button>
+                </div>
+
                 <div class="form-field form-field-full">
                   <label for="message">补充需求说明</label>
                   <textarea id="message" name="message" rows="3" maxlength="1000" placeholder="可补充材质偏好（透明/磨砂）、厚度丝数、是否要透气孔、预计交期或开票需求…"></textarea>
@@ -924,8 +952,8 @@
               </div>
 
               <div class="form-actions">
-                <button class="btn btn-accent" type="submit">提交在线询价</button>
-                <button class="btn btn-outline" id="generate-wechat-btn" type="button">生成微信询价单</button>
+                <button class="btn btn-accent" id="generate-wechat-btn" type="button" data-mode-only="wechat">生成微信询价单</button>
+                <button class="btn btn-accent" type="submit" data-mode-only="callback" hidden>在线提交询价（直达工厂企业微信）</button>
               </div>
 
               <div class="form-status" id="form-status" hidden role="status" aria-live="polite"></div>
@@ -938,6 +966,15 @@
                   <button class="btn btn-outline btn-sm" type="button" data-open-wechat>打开微信二维码</button>
                   <a class="btn btn-outline btn-sm" href="tel:0576-88030192">直接致电 0576-88030192</a>
                   <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+                </div>
+                <div class="wechat-summary-qr">
+                  <button class="qr-thumb-btn" type="button" data-open-wechat aria-label="点击放大查看业务微信二维码">
+                    <img src="assets/wechat-qr.jpg" alt="台州博雅包装业务微信二维码" width="88" height="88" loading="lazy" decoding="async">
+                  </button>
+                  <div>
+                    <strong>扫码添加业务微信</strong>
+                    <p>复制上方询价单后，粘贴发送给业务微信即可获取报价。</p>
+                  </div>
                 </div>
               </div>
             </form>

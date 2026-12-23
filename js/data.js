@@ -151,10 +151,13 @@ window.BOYA_DATA = (function () {
           id: "zipper_brand",
           label: "柔软耐磨、可反复开合（推荐首选）",
           productKey: "zipper",
-          size: "30×40 cm 或 32×42 cm",
+          size: "30×40 cm（常规款）或 32×42 cm（加厚或宽松款）",
+          quoteSize: "30×40 cm 或 32×42 cm",
           material: "透明或磨砂 PE 拉链袋，双面 14–18 丝，带透气孔",
           moq: "常规现货 48 小时发货；定制印刷 5,000 个起",
-          reason: "针织衫与卫衣体积偏厚，PE 拉链袋柔软抗拉、不脆裂，搭配透气孔方便排气叠放装箱。",
+          reason: "针织衫与卫衣体积偏厚，PE 拉链袋柔软抗拉、不脆裂，搭配透气孔方便排气叠放装箱。常规折叠选 30×40 cm；衣物加厚、宽松或折叠后偏大时选大一号 32×42 cm，留出装袋与封口余量。",
+          sizeNote: "常规折叠选 30×40 cm；加厚、宽松或折叠后偏大的款式选大一号 32×42 cm。",
+          guideLabel: "毛衣 / 针织衫 / 卫衣（可反复开合）",
         },
         {
           id: "opp_bulk",
@@ -358,10 +361,78 @@ window.BOYA_DATA = (function () {
     },
   ];
 
+  // ===== 统一选型数据：选型指南 guide.html 与各产品页尺寸表均由 SELECTOR_ITEMS 派生 =====
+  function findNeed(itemId, needId) {
+    for (var a = 0; a < SELECTOR_ITEMS.length; a++) {
+      if (SELECTOR_ITEMS[a].id !== itemId) continue;
+      for (var b = 0; b < SELECTOR_ITEMS[a].needs.length; b++) {
+        if (SELECTOR_ITEMS[a].needs[b].id === needId) {
+          return { item: SELECTOR_ITEMS[a], need: SELECTOR_ITEMS[a].needs[b] };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 选型指南表格行顺序：[物品 id, 需求 id, 可选的行标题]
+  var GUIDE_ORDER = [
+    ["tshirt", "clear_cost"],
+    ["tshirt", "brand_reusable"],
+    ["sweater", "opp_bulk"],
+    ["sweater", "zipper_brand"],
+    ["pants", "pants_opp"],
+    ["pants", "pants_zipper"],
+    ["kids", "kids_ziplock"],
+    ["kids", "kids_zipper"],
+    ["downjacket", "zipper_thick"],
+    ["downjacket", "hang_dust"],
+    ["coat", "long_hang"],
+    ["coat", "large_zipper"],
+    ["retail_tote", "fourfinger_brand"],
+    ["retail_tote", "vest_retail"],
+    ["ecommerce_ship", "courier_waterproof"],
+    ["food_vacuum", "commercial_vacuum"],
+    ["supermarket", "vest_heavy"],
+  ];
+
+  var GUIDE_ROWS = [];
+  for (var g = 0; g < GUIDE_ORDER.length; g++) {
+    var hit = findNeed(GUIDE_ORDER[g][0], GUIDE_ORDER[g][1]);
+    if (!hit) continue;
+    var prodG = PRODUCT_MAP[hit.need.productKey] || {};
+    GUIDE_ROWS.push({
+      itemId: hit.item.id,
+      needId: hit.need.id,
+      label: hit.need.guideLabel || hit.item.label,
+      need: hit.need.label,
+      productKey: hit.need.productKey,
+      productName: prodG.name || "",
+      productUrl: prodG.url || "guide.html",
+      size: hit.need.size,
+      material: hit.need.material,
+      note: hit.need.sizeNote || "",
+    });
+  }
+
+  // 各产品页「参考尺寸」表：同一产品对应的全部选型行
+  var PRODUCT_SIZE_ROWS = {};
+  for (var r = 0; r < GUIDE_ROWS.length; r++) {
+    var row = GUIDE_ROWS[r];
+    if (!PRODUCT_SIZE_ROWS[row.productKey]) PRODUCT_SIZE_ROWS[row.productKey] = [];
+    PRODUCT_SIZE_ROWS[row.productKey].push(row);
+  }
+
+  // 羽绒服折叠发货的统一口径（FAQ 引用）
+  var downNeed = findNeed("downjacket", "zipper_thick");
+  var DOWN_JACKET_ZIPPER_SIZE = downNeed ? downNeed.need.size : "";
+
   return {
     PRODUCTS: PRODUCTS,
     PRODUCT_MAP: PRODUCT_MAP,
     SELECTOR_ITEMS: SELECTOR_ITEMS,
+    GUIDE_ROWS: GUIDE_ROWS,
+    PRODUCT_SIZE_ROWS: PRODUCT_SIZE_ROWS,
+    DOWN_JACKET_ZIPPER_SIZE: DOWN_JACKET_ZIPPER_SIZE,
     FACTORY_GALLERY: FACTORY_GALLERY,
   };
 })();

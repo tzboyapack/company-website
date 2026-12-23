@@ -12,9 +12,13 @@ python3 -m http.server 8765
 
 ## 询盘
 
-接收地址还没定。页面只检查称呼和联系电话，不会显示已经发送成功。
+`js/config.js` 的 `quoteEndpoint` 为 `/api/quote`，由 `functions/api/quote.js`（Cloudflare Pages Function）接收，并转发到企业微信群机器人。
 
-开通时只改 `js/config.js` 里的 `quoteEndpoint`，填 `http` 或 `https` 地址。校验通过后，页面向该地址 POST JSON，字段为 `name`、`phone`、`product`、`size`、`quantity`、`message`、`source`。留空则不发送。
+- 请求体 JSON 字段：`name`、`phone`、`product`、`size`、`quantity`、`message`、`source`、`page`，以及防刷隐藏字段 `website`。
+- 必填：`name`、`phone`（手机号或带区号的固定电话）。
+- `website` 被填写时静默返回成功，不转发。
+- 企业微信群机器人 Webhook 地址只放在 Cloudflare Pages 环境变量 `WECOM_WEBHOOK_URL` 中，不要写进任何静态文件。
+- `functions/` 目录必须和站点文件一起部署，Pages Functions 才会生效。
 
 ## 上线前仍是占位
 

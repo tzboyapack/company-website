@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# 正式域名确定后，把下一行换成绝对地址，并与 sitemap.xml 里的 loc 保持一致。
-Sitemap: https://example.com/sitemap.xml
+# 正式独立域名启用后，请同步更新下行与 sitemap.xml 中的域名
+Sitemap: https://tzboyapack.github.io/company-website/sitemap.xml
